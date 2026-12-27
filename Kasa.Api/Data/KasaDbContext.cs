@@ -11,8 +11,27 @@ public class KasaDbContext(DbContextOptions<KasaDbContext> options) : DbContext(
     public DbSet<FleetSnapshot> FleetSnapshots => Set<FleetSnapshot>();
     public DbSet<DepositReceipt> DepositReceipts => Set<DepositReceipt>();
 
+    public DbSet<RentientReceipt> RentientReceipts => Set<RentientReceipt>();
+    public DbSet<RentientLine> RentientLines => Set<RentientLine>();
+    public DbSet<RentientFleet> RentientFleets => Set<RentientFleet>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<RentientReceipt>().HasKey(r => r.Key);
+        modelBuilder.Entity<RentientLine>(e =>
+        {
+            e.HasKey(r => r.TransactionId);
+            e.HasOne(r => r.Transaction).WithOne().HasForeignKey<RentientLine>(r => r.TransactionId)
+                .OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(r => new { r.SourceKey, r.LineNumber }).IsUnique();
+        });
+        modelBuilder.Entity<RentientFleet>(e =>
+        {
+            e.HasKey(r => r.FleetSnapshotId);
+            e.HasOne<FleetSnapshot>().WithOne().HasForeignKey<RentientFleet>(r => r.FleetSnapshotId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<Category>(e =>
         {
             e.Property(c => c.Name).HasMaxLength(100).IsRequired();

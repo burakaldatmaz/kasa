@@ -37,6 +37,7 @@ public sealed class KasaApiFactory : WebApplicationFactory<Program>
     };
 
     /// <summary>false ise CreateClient anonim döner — auth testleri login akışını kendisi sürer.</summary>
+    public Dictionary<string, string?> Overrides { get; } = new();
     public bool AutoLogin { get; init; } = true;
 
     /// <summary>Host ortamı; cookie Secure politikası gibi ortam bağımlı davranış testleri için.</summary>
@@ -53,13 +54,17 @@ public sealed class KasaApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment(EnvironmentName);
         // In-memory kaynak appsettings'ten SONRA eklenir; dev fallback hash'i her ortamda ezer.
         builder.ConfigureAppConfiguration(config =>
-            config.AddInMemoryCollection(new Dictionary<string, string?> { ["PASSWORD_HASH"] = PasswordHash }));
+            config.AddInMemoryCollection(new Dictionary<string, string?> { ["PASSWORD_HASH"] = PasswordHash, ["AUTO_MIGRATE"] = "false" }).AddInMemoryCollection(Overrides));
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<KasaDbContext>>();
             services.AddDbContext<KasaDbContext>(options => options.UseSqlite(_connection));
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
+            // HttpClient's CookieContainer uses wall time. Keep the simulated business
+            // clock for daily reports and rate limits, but issue cookies on that same wall clock.
+            services.PostConfigureAll<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>(
+                options => options.TimeProvider = TimeProvider.System);
         });
     }
 

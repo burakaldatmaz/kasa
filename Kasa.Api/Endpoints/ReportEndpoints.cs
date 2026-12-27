@@ -159,7 +159,10 @@ public static class ReportEndpoints
             result.DayNet.Satang,
             result.ClosingBalance.Satang,
             FleetMissing: fleet is null,
-            Fleet: fleet is null ? null : FleetEndpoints.ToDailyResponse(fleet));
+            Fleet: fleet is null ? null : FleetEndpoints.ToDailyResponse(fleet) with
+            {
+                FromRentient = await db.RentientFleets.AnyAsync(r => r.FleetSnapshotId == fleet.Id)
+            });
     }
 
     /// <summary>Rapor sorgu satırı: hesap için gereken alanlar + görüntü alanları (Id, Note, kategori adı).</summary>

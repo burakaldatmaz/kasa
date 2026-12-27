@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import type { PaymentMethod, Transaction } from '../api'
 import { deleteTransaction, errorMessage, updateTransaction } from '../api'
 import { formatSatang, satangToBahtInput } from '../format'
-import { PAYMENT_METHODS, paymentLabel } from '../labels'
+import { PAYMENT_METHODS, paymentLabel, rentientLabel } from '../labels'
 
 interface Props {
   transactions: Transaction[]
@@ -120,14 +120,20 @@ export default function TxnList({ transactions, onChanged }: Props) {
             <span className="txn-dash"> — </span>
             <span className="txn-amount">{formatSatang(t.amountSatang)}</span>
           </span>
-          <span className="txn-actions">
-            <button type="button" className="btn-link" onClick={() => startEdit(t)}>
-              Düzenle
-            </button>
-            <button type="button" className="btn-link btn-link-danger" onClick={() => remove(t)}>
-              Sil
-            </button>
-          </span>
+          {t.rentientOccurredUtc ? (
+            <span className="badge badge-info" title="Düzeltmeler Rentient üzerinden yapılır">
+              {rentientLabel(t.rentientOccurredUtc)}
+            </span>
+          ) : (
+            <span className="txn-actions">
+              <button type="button" className="btn-link" onClick={() => startEdit(t)}>
+                Düzenle
+              </button>
+              <button type="button" className="btn-link btn-link-danger" onClick={() => remove(t)}>
+                Sil
+              </button>
+            </span>
+          )}
         </div>
         {t.note && <div className="txn-note">{t.note}</div>}
       </li>

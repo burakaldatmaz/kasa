@@ -17,11 +17,14 @@ public static class TransactionEndpoints
 
             var transactions = await db.Transactions.AsNoTracking()
                 .Where(t => t.Date == date)
-                .OrderBy(t => t.CreatedAt)
-                .ThenBy(t => t.Id)
-                .Select(t => new TransactionResponse(
-                    t.Id, t.Date, t.Type, t.CategoryId, t.Category!.Name,
-                    t.PaymentMethod, t.AmountSatang, t.Note, t.CreatedAt))
+                .Select(t => new { Row = t, Occurred = db.RentientLines
+                    .Where(r => r.TransactionId == t.Id).Select(r => (DateTime?)r.OccurredUtc).FirstOrDefault() })
+                .OrderBy(x => x.Occurred ?? x.Row.CreatedAt)
+                .ThenBy(x => x.Row.Id)
+                .Select(x => new TransactionResponse(
+                    x.Row.Id, x.Row.Date, x.Row.Type, x.Row.CategoryId, x.Row.Category!.Name,
+                    x.Row.PaymentMethod, x.Row.AmountSatang, x.Row.Note, x.Row.CreatedAt,
+                    x.Occurred == null ? null : DateTime.SpecifyKind(x.Occurred.Value, DateTimeKind.Utc)))
                 .ToListAsync();
 
             return Results.Ok(transactions);
@@ -53,6 +56,8 @@ public static class TransactionEndpoints
 
         group.MapPut("/{id:int}", async (KasaDbContext db, int id, SaveTransactionRequest request) =>
         {
+            if (await db.RentientLines.AnyAsync(r => r.TransactionId == id))
+                return Results.Conflict(new ErrorResponse("Bu işlemi Rentient üzerinden düzeltin."));
             var transaction = await db.Transactions.FindAsync(id);
             if (transaction is null)
                 return Results.NotFound(new ErrorResponse("İşlem bulunamadı."));
@@ -75,6 +80,8 @@ public static class TransactionEndpoints
         // Hard delete bilinçli: işlem satırı düzeltme aracıdır, kategori gibi arşiv değeri yok.
         group.MapDelete("/{id:int}", async (KasaDbContext db, int id) =>
         {
+            if (await db.RentientLines.AnyAsync(r => r.TransactionId == id))
+                return Results.Conflict(new ErrorResponse("Bu işlemi Rentient üzerinden düzeltin."));
             var transaction = await db.Transactions.FindAsync(id);
             if (transaction is null)
                 return Results.NotFound(new ErrorResponse("İşlem bulunamadı."));

@@ -99,6 +99,7 @@ app.UseAuthorization();
 app.MapAuthEndpoints();
 app.MapCategoryEndpoints();
 app.MapTransactionEndpoints();
+app.MapRentientEndpoints();
 app.MapReportEndpoints();
 app.MapFleetEndpoints();
 app.MapDepositReceiptEndpoints();

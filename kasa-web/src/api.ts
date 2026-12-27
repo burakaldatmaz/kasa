@@ -23,6 +23,7 @@ export interface Transaction {
   paymentMethod: PaymentMethod
   amountSatang: number
   note: string | null
+  rentientOccurredUtc?: string | null
   createdAt: string
 }
 
@@ -50,6 +51,7 @@ export interface CategoryTotal {
 }
 
 export interface DailyFleet {
+  fromRentient?: boolean
   totalBikes: number
   brokenBikes: number
   rentedBikes: number

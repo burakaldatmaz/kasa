@@ -173,23 +173,32 @@ export default function FiloScreen({ date, onChanged, showToast }: Props) {
             <section className="m-filo-card m-filo-empty">Bugün için filo verisi yok</section>
           )}
 
-          <div className="m-list m-steppers">
-            <Stepper label="Toplam bisiklet" value={total} onChange={setTotal} />
-            <Stepper label="Kirada" value={rented} accent="income" onChange={setRented} />
-            <Stepper label="Arızalı" value={broken} accent="expense" onChange={setBroken} />
-          </div>
+          {snapshot?.fromRentient ? (
+            <section className="m-list">
+              <h2 className="m-section-label">Rentient · Otomatik</h2>
+              <p>Toplam {total} · Başlayan {started || '—'} · Biten {ended || '—'}</p>
+            </section>
+          ) : (
+            <>
+              <div className="m-list m-steppers">
+                <Stepper label="Toplam bisiklet" value={total} onChange={setTotal} />
+                <Stepper label="Kirada" value={rented} accent="income" onChange={setRented} />
+                <Stepper label="Arızalı" value={broken} accent="expense" onChange={setBroken} />
+              </div>
 
-          <h2 className="m-section-label">Bugünün Rezervasyonları</h2>
-          <div className="m-list m-steppers">
-            <Stepper label="Başlayan" value={started} accent="income" emptyHint="—" onChange={setStarted} />
-            <Stepper label="Biten" value={ended} accent="expense" emptyHint="—" onChange={setEnded} />
-          </div>
+              <h2 className="m-section-label">Bugünün Rezervasyonları</h2>
+              <div className="m-list m-steppers">
+                <Stepper label="Başlayan" value={started} accent="income" emptyHint="—" onChange={setStarted} />
+                <Stepper label="Biten" value={ended} accent="expense" emptyHint="—" onChange={setEnded} />
+              </div>
 
-          {error && <p className="m-error m-error-block">{error}</p>}
+              {error && <p className="m-error m-error-block">{error}</p>}
 
-          <button type="button" className="m-primary-btn" onClick={handleSave} disabled={saving}>
-            Filo durumunu kaydet
-          </button>
+              <button type="button" className="m-primary-btn" onClick={handleSave} disabled={saving}>
+                Filo durumunu kaydet
+              </button>
+            </>
+          )}
         </>
       )}
     </div>

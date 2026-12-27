@@ -289,6 +289,75 @@ namespace Kasa.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Kasa.Api.Data.RentientFleet", b =>
+                {
+                    b.Property<int>("FleetSnapshotId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("FleetSnapshotId");
+
+                    b.ToTable("RentientFleets");
+                });
+
+            modelBuilder.Entity("Kasa.Api.Data.RentientLine", b =>
+                {
+                    b.Property<int>("TransactionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("OccurredUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SourceKey")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("TransactionId");
+
+                    b.HasIndex("SourceKey", "LineNumber")
+                        .IsUnique();
+
+                    b.ToTable("RentientLines");
+                });
+
+            modelBuilder.Entity("Kasa.Api.Data.RentientReceipt", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Digest")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ReceivedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("RentientReceipts");
+                });
+
             modelBuilder.Entity("Kasa.Api.Data.Setting", b =>
                 {
                     b.Property<string>("Key")
@@ -368,6 +437,26 @@ namespace Kasa.Api.Migrations
                         {
                             t.HasCheckConstraint("CK_Transaction_AmountSatang", "\"AmountSatang\" > 0");
                         });
+                });
+
+            modelBuilder.Entity("Kasa.Api.Data.RentientFleet", b =>
+                {
+                    b.HasOne("Kasa.Api.Data.FleetSnapshot", null)
+                        .WithOne()
+                        .HasForeignKey("Kasa.Api.Data.RentientFleet", "FleetSnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kasa.Api.Data.RentientLine", b =>
+                {
+                    b.HasOne("Kasa.Api.Data.Transaction", "Transaction")
+                        .WithOne()
+                        .HasForeignKey("Kasa.Api.Data.RentientLine", "TransactionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Transaction");
                 });
 
             modelBuilder.Entity("Kasa.Api.Data.Transaction", b =>

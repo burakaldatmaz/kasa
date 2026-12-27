@@ -3,7 +3,7 @@ import type { DailyReport, Transaction } from '../api'
 import { errorMessage, getDailyReport, getTransactions, logout } from '../api'
 import { formatDateLong, formatDayMonth, shiftDate, todayISO } from '../dates'
 import { formatSatang } from '../format'
-import { paymentShort } from '../labels'
+import { paymentShort, rentientLabel } from '../labels'
 import FleetRing from './FleetRing'
 import TxnActionSheet from './TxnActionSheet'
 import { IconArrowDown, IconArrowUp, IconLogout } from './icons'
@@ -21,7 +21,8 @@ interface Props {
 }
 
 function metaLine(t: Transaction): string {
-  return t.note ? `${paymentShort(t.paymentMethod)} · ${t.note}` : paymentShort(t.paymentMethod)
+  return [t.rentientOccurredUtc && rentientLabel(t.rentientOccurredUtc), paymentShort(t.paymentMethod), t.note]
+    .filter(Boolean).join(' · ')
 }
 
 export default function GunScreen({ date, tick, onDateChange, onOpenFilo, onChanged, showToast }: Props) {
@@ -65,7 +66,7 @@ export default function GunScreen({ date, tick, onDateChange, onOpenFilo, onChan
   function txnRow(t: Transaction) {
     const income = t.type === 'Income'
     return (
-      <button key={t.id} type="button" className="m-row" onClick={() => setSelected(t)}>
+      <button key={t.id} type="button" className="m-row" disabled={!!t.rentientOccurredUtc} onClick={() => setSelected(t)}>
         <span className={`m-row-icon ${income ? 'm-row-icon-income' : 'm-row-icon-expense'}`}>
           {income ? <IconArrowUp /> : <IconArrowDown />}
         </span>

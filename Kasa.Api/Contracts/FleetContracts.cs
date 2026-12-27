@@ -20,7 +20,8 @@ public record FleetSnapshotResponse(
     int IdleBikes,
     bool BrokenAlert,
     int? StartedReservations,
-    int? EndedReservations);
+    int? EndedReservations,
+    bool FromRentient = false);
 
 /// <summary>Günlük rapora gömülen filo özeti (tarih raporun kendisinde).</summary>
 public record DailyFleetResponse(
@@ -31,7 +32,8 @@ public record DailyFleetResponse(
     int IdleBikes,
     bool BrokenAlert,
     int? StartedReservations,
-    int? EndedReservations);
+    int? EndedReservations,
+    bool FromRentient = false);
 
 /// <summary>TotalStarted/TotalEnded: null günler toplama katılmaz; TÜM günler null ise
 /// toplam da null (server toplar — I1, UI toplamaz).</summary>

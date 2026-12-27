@@ -20,6 +20,7 @@ public record TransactionResponse(
     PaymentMethod PaymentMethod,
     long AmountSatang,
     string? Note,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    DateTime? RentientOccurredUtc = null);
 
 public record ErrorResponse(string Error);

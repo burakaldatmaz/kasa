@@ -36,7 +36,7 @@ export default function FleetCard({ date, fleet, onSaved }: Props) {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (saving) return
+    if (saving || fleet?.fromRentient) return
     if (total.trim() === '' || broken.trim() === '' || rented.trim() === '') {
       setError('Üç alan da doldurulmalıdır.')
       return
@@ -84,6 +84,7 @@ export default function FleetCard({ date, fleet, onSaved }: Props) {
           <label className="field">
             <span>Filo Toplamı</span>
             <input
+              readOnly={fleet?.fromRentient}
               type="number"
               inputMode="numeric"
               min={0}
@@ -95,6 +96,7 @@ export default function FleetCard({ date, fleet, onSaved }: Props) {
           <label className="field">
             <span>Arızalı</span>
             <input
+              readOnly={fleet?.fromRentient}
               type="number"
               inputMode="numeric"
               min={0}
@@ -106,6 +108,7 @@ export default function FleetCard({ date, fleet, onSaved }: Props) {
           <label className="field">
             <span>Kirada</span>
             <input
+              readOnly={fleet?.fromRentient}
               type="number"
               inputMode="numeric"
               min={0}
@@ -117,6 +120,7 @@ export default function FleetCard({ date, fleet, onSaved }: Props) {
           <label className="field">
             <span>Başlayan</span>
             <input
+              readOnly={fleet?.fromRentient}
               type="number"
               inputMode="numeric"
               min={0}
@@ -129,6 +133,7 @@ export default function FleetCard({ date, fleet, onSaved }: Props) {
           <label className="field">
             <span>Biten</span>
             <input
+              readOnly={fleet?.fromRentient}
               type="number"
               inputMode="numeric"
               min={0}
@@ -138,9 +143,13 @@ export default function FleetCard({ date, fleet, onSaved }: Props) {
               onChange={e => setEnded(e.target.value)}
             />
           </label>
-          <button type="submit" className="btn-primary btn-submit" disabled={saving}>
-            Kaydet
-          </button>
+          {fleet?.fromRentient ? (
+            <span className="badge badge-info">Rentient · Otomatik</span>
+          ) : (
+            <button type="submit" className="btn-primary btn-submit" disabled={saving}>
+              Kaydet
+            </button>
+          )}
         </div>
         {error && <p className="form-error">{error}</p>}
       </form>

@@ -27,7 +27,10 @@ public static class FleetEndpoints
             var snapshot = await db.FleetSnapshots.AsNoTracking().SingleOrDefaultAsync(f => f.Date == date);
             return snapshot is null
                 ? Results.NotFound(new ErrorResponse("O güne ait filo kaydı bulunamadı."))
-                : Results.Ok(ToResponse(snapshot));
+                : Results.Ok(ToResponse(snapshot) with
+                {
+                    FromRentient = await db.RentientFleets.AnyAsync(r => r.FleetSnapshotId == snapshot.Id)
+                });
         });
 
         group.MapPut("/{date}", async (KasaDbContext db, DateOnly date, SaveFleetSnapshotRequest request) =>
@@ -38,6 +41,8 @@ public static class FleetEndpoints
 
             // Upsert: Date UNIQUE — aynı güne ikinci PUT kayıt sayısını artırmaz, günceller.
             var snapshot = await db.FleetSnapshots.SingleOrDefaultAsync(f => f.Date == date);
+            if (snapshot != null && await db.RentientFleets.AnyAsync(r => r.FleetSnapshotId == snapshot.Id))
+                return Results.Conflict(new ErrorResponse("Bu günün filo kaydını Rentient yönetiyor."));
             if (snapshot is null)
             {
                 snapshot = new FleetSnapshot { Date = date };
@@ -70,7 +75,10 @@ public static class FleetEndpoints
             .OrderBy(f => f.Date)
             .ToListAsync();
 
-        var days = snapshots.Select(ToResponse).ToList();
+        var ids = snapshots.Select(x => x.Id).ToArray();
+        var imported = (await db.RentientFleets.Where(r => ids.Contains(r.FleetSnapshotId))
+            .Select(r => r.FleetSnapshotId).ToListAsync()).ToHashSet();
+        var days = snapshots.Select(s => ToResponse(s) with { FromRentient = imported.Contains(s.Id) }).ToList();
 
         // Eksik gün: ay başından bugüne kadar (bugün dahil) snapshot girilmemiş günler.
         // Gelecek günler eksik sayılmaz; ay tamamen gelecekteyse 0.
@@ -88,7 +96,7 @@ public static class FleetEndpoints
             FleetCalculator.SumCounters(snapshots.Select(s => s.EndedReservations))));
     }
 
-    private static IResult? Validate(SaveFleetSnapshotRequest request)
+    internal static IResult? Validate(SaveFleetSnapshotRequest request)
     {
         if (request.TotalBikes < 0 || request.BrokenBikes < 0 || request.RentedBikes < 0)
             return Results.BadRequest(new ErrorResponse("Bisiklet sayıları negatif olamaz."));
